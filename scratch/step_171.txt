@@ -1,0 +1,588 @@
+<USER_REQUEST>
+MASTER PROMPT — L2-UNMASKER REAL NETWORK QUARANTINE
+====================================================
+
+IMPORTANT: THIS IS AN AUTHORIZED LAB/NETWORK ADMINISTRATION PROJECT.
+
+I own/control the Wi-Fi infrastructure and all devices used for testing.
+
+HIGHEST PRIORITY:
+DO NOT DAMAGE OR ALTER MY EXISTING L2-Unmasker PROJECT.
+
+====================================================
+1. EXISTING PROJECT PROTECTION
+====================================================
+
+Before changing anything:
+
+1. Inspect the COMPLETE project.
+2. Understand the existing architecture.
+3. Check Git status.
+4. Identify:
+   - discovery_service.py
+   - quarantine_service.py
+   - enforcement_adapter.py
+   - notification_service.py
+   - database
+   - FastAPI routes
+   - frontend
+   - existing authentication
+   - existing audit logging
+   - existing 15-minute quarantine logic
+
+DO NOT:
+- delete files
+- rename files
+- rewrite files
+- refactor existing services
+- replace existing implementations
+- redesign the UI
+- modify the database schema
+- overwrite .env
+- modify requirements.txt
+- install packages automatically
+- remove existing functionality
+
+The existing project must continue working exactly as before.
+
+If an existing file MUST be modified for real router integration:
+
+STOP.
+
+Report:
+
+FILE:
+REASON:
+EXACT SECTION:
+PROPOSED CHANGE:
+
+Wait for my approval.
+
+====================================================
+2. REAL NETWORK ENVIRONMENT
+====================================================
+
+The final test environment will be:
+
+                    INTERNET
+                       |
+                       |
+                [ADMIN CONTROLLED]
+                  WI-FI ROUTER/AP
+                       |
+          +------------+------------+
+          |            |            |
+       Laptop       Test Phone   Test Phone
+          |          Authorized    Test/Rogue
+          |
+     L2-Unmasker
+
+All devices are authorized laboratory test devices.
+
+DO NOT assume that a mobile-phone hotspot provides router-management
+capabilities.
+
+The production enforcement implementation must target an
+ADMINISTRATOR-CONTROLLED router/AP.
+
+====================================================
+3. REAL QUARANTINE OBJECTIVE
+====================================================
+
+When L2-Unmasker identifies an unauthorized client and the administrator
+presses QUARANTINE:
+
+    DEVICE DETECTED
+          ↓
+    MAC/IP IDENTIFIED
+          ↓
+    AUTHORIZATION CHECK
+          ↓
+    UNAUTHORIZED
+          ↓
+    ADMIN PRESSES QUARANTINE
+          ↓
+    L2-Unmasker sends request to authorized
+    router/AP management interface
+          ↓
+    Router/AP applies its supported client-access restriction
+          ↓
+    L2-Unmasker verifies the result
+          ↓
+    VERIFIED QUARANTINE
+          ↓
+    15-MINUTE TIMER
+          ↓
+    RELEASE
+          ↓
+    VERIFY RELEASE
+
+The system must use the router/AP's legitimate administrator
+management mechanism.
+
+====================================================
+4. ROUTER/AP CONTROLLER ABSTRACTION
+====================================================
+
+Create a clean controller abstraction.
+
+Conceptually:
+
+    NetworkController
+        |
+        +-- get_capabilities()
+        |
+        +-- get_connected_clients()
+        |
+        +-- restrict_client(client_identity)
+        |
+        +-- verify_client_restriction(client_identity)
+        |
+        +-- release_client(client_identity)
+        |
+        +-- verify_client_release(client_identity)
+
+Do NOT implement wireless attack techniques.
+
+Use only documented/authorized management functionality provided
+by the router/AP.
+
+====================================================
+5. CLIENT IDENTIFICATION
+====================================================
+
+Use the existing L2-Unmasker discovery information whenever possible.
+
+The enforcement target must be associated with a verified:
+
+    MAC address
+    IP address where available
+    hostname/device information where available
+
+Before enforcement:
+
+    Verify that the target MAC belongs to a currently detected client.
+
+Never blindly apply a restriction to an arbitrary address.
+
+Handle MAC normalization consistently.
+
+====================================================
+6. REAL ENFORCEMENT
+====================================================
+
+The enforcement adapter must communicate with the administrator-controlled
+router/AP using its supported management interface.
+
+Possible integration mechanisms may include:
+
+    - documented REST API
+    - documented controller API
+    - supported management protocol
+    - authorized SSH/CLI management interface
+
+ONLY use mechanisms actually supported by the selected router/AP.
+
+Do not guess API endpoints.
+
+Do not invent commands.
+
+First detect/configure the router/AP capability.
+
+====================================================
+7. VERIFICATION IS MANDATORY
+====================================================
+
+This is extremely important.
+
+Do NOT mark:
+
+    QUARANTINED
+    DISCONNECTED
+    ENFORCED
+    SUCCESS
+
+merely because the request was sent.
+
+After the restriction request:
+
+    request sent
+         ↓
+    router/AP response
+         ↓
+    verify client state
+         ↓
+    verify access restriction
+         ↓
+    only then report VERIFIED
+
+Possible states:
+
+    ENFORCEMENT_REQUESTED
+    ENFORCEMENT_SUCCESS
+    ENFORCEMENT_FAILED
+    CONTROLLER_UNAVAILABLE
+    VERIFICATION_FAILED
+    NOT_VERIFIABLE
+    RELEASE_REQUESTED
+    RELEASED
+
+====================================================
+8. IMPORTANT DISTINCTION
+====================================================
+
+There are two different concepts:
+
+A. CLIENT ACCESS BLOCKED
+
+The device remains associated with Wi-Fi but cannot access the
+network/internet.
+
+B. CLIENT DISCONNECTED FROM WI-FI
+
+The device is no longer associated with the AP and its operating
+system may display Wi-Fi as disconnected.
+
+Do NOT claim B when the router only provides A.
+
+The dashboard must display the ACTUAL verified state.
+
+If the router/AP supports actual client disassociation through its
+authorized management interface, use that documented capability.
+
+If it only supports network-access restriction, report:
+
+    NETWORK ACCESS RESTRICTED
+
+not:
+
+    WI-FI DISCONNECTED
+
+====================================================
+9. MOBILE HOTSPOT HANDLING
+====================================================
+
+If I run the application while connected through a mobile-phone hotspot:
+
+First check whether the hotspot exposes an administrator-controlled
+client-management interface.
+
+If unavailable:
+
+    Controller = UNAVAILABLE
+
+and show:
+
+    "Real network enforcement is unavailable because this hotspot
+     does not expose a supported administrator management interface."
+
+Do NOT fake a successful quarantine.
+
+Do NOT attempt:
+
+    ARP spoofing
+    ARP poisoning
+    Wi-Fi deauthentication attacks
+    packet injection
+    jamming
+    flooding
+    wireless disruption
+    credential attacks
+    bypass techniques
+
+====================================================
+10. 15-MINUTE QUARANTINE
+====================================================
+
+DO NOT rewrite the existing quarantine timer.
+
+Reuse the existing 15-minute quarantine concept.
+
+Expected flow:
+
+    verified enforcement
+           ↓
+    quarantine starts
+           ↓
+    15-minute timer
+           ↓
+    timer expires
+           ↓
+    release request
+           ↓
+    router/AP release
+           ↓
+    verify release
+           ↓
+    RELEASED
+
+If enforcement was never verified, do not start a fake
+"successful quarantine" state.
+
+====================================================
+11. AUDIT TRAIL
+====================================================
+
+Record:
+
+    timestamp
+    administrator/user
+    device MAC
+    device IP if available
+    previous authorization state
+    quarantine request
+    controller used
+    enforcement result
+    verification result
+    quarantine start
+    expiry
+    release result
+
+Never store passwords/API secrets in logs.
+
+====================================================
+12. FAILURE HANDLING
+====================================================
+
+Handle:
+
+    router unreachable
+    authentication failure
+    invalid MAC
+    client disappeared
+    API unavailable
+    unsupported operation
+    timeout
+    enforcement failure
+    verification failure
+
+The UI/backend must clearly distinguish:
+
+    REQUESTED
+    SUCCESSFULLY ENFORCED
+    FAILED
+    UNAVAILABLE
+    NOT VERIFIED
+
+Never silently convert a failure into success.
+
+====================================================
+13. TEST PLAN
+====================================================
+
+Create isolated tests where possible.
+
+Test:
+
+TEST 1:
+Detect authorized client.
+
+TEST 2:
+Detect unauthorized client.
+
+TEST 3:
+Select unauthorized client.
+
+TEST 4:
+Submit quarantine request.
+
+TEST 5:
+Verify router/AP controller response.
+
+TEST 6:
+Verify actual client restriction.
+
+TEST 7:
+Confirm dashboard reflects the VERIFIED state.
+
+TEST 8:
+Confirm 15-minute timer.
+
+TEST 9:
+Confirm automatic/manual release.
+
+TEST 10:
+Verify client access is restored after release.
+
+TEST 11:
+Controller unavailable → system reports failure honestly.
+
+TEST 12:
+Client disappears before enforcement → enforcement fails safely.
+
+====================================================
+14. EXISTING UI
+====================================================
+
+DO NOT redesign my existing dashboard.
+
+If the current UI already contains:
+
+    QUAR
+    ENFORCEMENT STATUS
+    SECURITY EVENTS
+    AUDIT TRAIL
+
+reuse those existing interfaces where possible.
+
+Only add UI if absolutely necessary.
+
+If UI modification is unavoidable, STOP and ask for approval.
+
+====================================================
+15. CONFIGURATION
+====================================================
+
+Do NOT automatically modify .env.
+
+Create a separate documented configuration mechanism if possible.
+
+Configuration should conceptually contain:
+
+    CONTROLLER_TYPE
+    CONTROLLER_HOST
+    CONTROLLER_PORT
+    MANAGEMENT_METHOD
+    AUTHENTICATION_METHOD
+
+NEVER hard-code credentials.
+
+NEVER expose passwords/tokens in the frontend.
+
+====================================================
+16. IMPLEMENTATION WORKFLOW
+====================================================
+
+STEP 1:
+Inspect the complete project.
+
+STEP 2:
+Show me:
+
+    EXISTING ARCHITECTURE
+    EXISTING DISCOVERY FLOW
+    EXISTING QUARANTINE FLOW
+    EXISTING ENFORCEMENT FLOW
+    EXISTING 15-MINUTE TIMER
+    EXISTING API ROUTES
+    EXISTING DATABASE FLOW
+
+STEP 3:
+Identify the exact router/AP integration point.
+
+STEP 4:
+Tell me what router/AP management capability is required.
+
+STEP 5:
+Propose ONLY additive files.
+
+STEP 6:
+If no existing files need modification, proceed.
+
+STEP 7:
+If an existing file needs modification, STOP and ask approval.
+
+STEP 8:
+Implement the controller adapter.
+
+STEP 9:
+Run tests.
+
+STEP 10:
+Perform an authorized lab test with my test devices.
+
+STEP 11:
+Verify the result from the network side.
+
+====================================================
+17. SUCCESS CONDITION
+====================================================
+
+The feature is considered successful ONLY when:
+
+    L2-Unmasker
+          ↓
+    identifies test device
+          ↓
+    administrator quarantines it
+          ↓
+    authorized router/AP receives request
+          ↓
+    router/AP applies supported restriction
+          ↓
+    L2-Unmasker verifies enforcement
+          ↓
+    dashboard shows VERIFIED enforcement
+          ↓
+    target device's ACTUAL network state matches
+    the verified enforcement result
+
+Do not simulate this.
+
+Do not use fake success.
+
+Do not use mock data for the real enforcement test.
+
+====================================================
+18. FINAL REPORT
+====================================================
+
+At the end report exactly:
+
+    EXISTING CODE:
+    UNCHANGED / MODIFIED
+
+    NEW FILES:
+    <list>
+
+    MODIFIED FILES:
+    <list or NONE>
+
+    ROUTER/AP:
+    <model/controller>
+
+    MANAGEMENT INTERFACE:
+    <actual supported interface>
+
+    ENFORCEMENT:
+    VERIFIED / FAILED / UNAVAILABLE
+
+    CLIENT STATE:
+    <actual verified state>
+
+    WIFI ASSOCIATION:
+    CONNECTED / DISCONNECTED / NOT VERIFIED
+
+    NETWORK ACCESS:
+    ALLOWED / RESTRICTED / NOT VERIFIED
+
+    15-MINUTE QUARANTINE:
+    PASS / FAIL
+
+    RELEASE:
+    PASS / FAIL
+
+    TESTS:
+    PASS / FAIL
+
+MOST IMPORTANT:
+
+DO NOT CLAIM THAT THE TARGET DEVICE IS PHYSICALLY DISCONNECTED
+UNLESS THE ADMINISTRATOR-CONTROLLED NETWORK EQUIPMENT ACTUALLY
+CONFIRMS THAT STATE.
+
+MY EXISTING L2-UNMASKER CODE IS MORE IMPORTANT THAN THIS FEATURE.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-09-15T10:17:43+05:30.
+
+The user's current state is as follows:
+Active Document: e:\ai monitor\backend\services\quarantine_service.py (LANGUAGE_PYTHON)
+Cursor is on line: 136
+Other open documents:
+- e:\ai monitor\scratch\final_verification.py (LANGUAGE_PYTHON)
+- e:\ai monitor\scratch\sync_live_wifi.py (LANGUAGE_PYTHON)
+- e:\ai monitor\backend\adapters\enforcement_adapter.py (LANGUAGE_PYTHON)
+- e:\ai monitor\backend\services\detection_service.py (LANGUAGE_PYTHON)
+- e:\ai monitor\scratch\test_api_endpoints.py (LANGUAGE_PYTHON)
+</ADDITIONAL_METADATA>

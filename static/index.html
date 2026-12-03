@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L2Unmasker — Enterprise Access Control &amp; Threat Visibility</title>
+  <link rel="icon" type="image/png" href="/static/images/logo.png">
+  <meta name="description" content="Enterprise Network Security Monitoring, IEEE 802 MAC Verification, Identity Correlation, and Threat Response Platform.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css?v=2.5">
+</head>
+<body>
+
+<div id="intro-overlay" aria-hidden="true">
+  <img src="/static/images/logo.png" alt="L2Unmasker" class="intro-logo">
+  <div class="intro-bar-wrap">
+    <div class="intro-bar-fill" id="intro-bar-fill"></div>
+  </div>
+  <div class="intro-meta">
+    <span>L2UNMASKER SOC</span>
+    <span class="intro-pct" id="intro-pct">0%</span>
+  </div>
+</div>
+<script>
+  (function () {
+    const overlay = document.getElementById('intro-overlay');
+    const fill = document.getElementById('intro-bar-fill');
+    const pct = document.getElementById('intro-pct');
+    const durationMs = 7000;
+    const startTime = performance.now();
+    function tick(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(100, Math.floor((elapsed / durationMs) * 100));
+      if (fill) fill.style.width = progress + '%';
+      if (pct) pct.textContent = progress + '%';
+      if (progress < 100) {
+        requestAnimationFrame(tick);
+      } else {
+        setTimeout(() => {
+          if (overlay) overlay.classList.add('intro-done');
+          setTimeout(() => { if (overlay) overlay.remove(); }, 800);
+        }, 150);
+      }
+    }
+    requestAnimationFrame(tick);
+  })();
+</script>
+
+<div id="bg" aria-hidden="true">
+  <div class="grid-layer"></div>
+  <div class="glow-layer"></div>
+  <div class="vignette"></div>
+  <div class="scanline"></div>
+</div>
+
+<div class="soc-shell">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SIDEBAR NAVIGATION
+       ═══════════════════════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand" style="justify-content:center;">
+      <div class="sidebar-brand-icon" style="width:220px; height:80px; min-width:220px; min-height:80px; max-width:220px; max-height:80px; overflow:hidden; padding:0; background:transparent; border:none;">
+        <img src="/static/images/logo.png" alt="L2Unmasker Logo" style="width:100%; height:100%; object-fit:contain; display:block; mix-blend-mode:screen; transform:scale(2.2);">
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <!-- Group 1: Network Security -->
+      <div class="nav-group">
+        <div class="nav-group-label">Network Security</div>
+        <ul class="nav-list">
+          <li><a class="nav-item active" data-page="page-overview" id="nav-overview" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span>Overview</span>
+          </a></li>
+          <li><a class="nav-item" data-page="page-devices" id="nav-devices" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            <span>Live Devices</span>
+            <span class="nav-badge" id="badge-live-count" style="display:none;">0</span>
+          </a></li>
+          <li><a class="nav-item" data-page="page-events" id="nav-events" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Security Events</span>
+          </a></li>
+          <li><a class="nav-item" data-page="page-threat" id="nav-threat" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" x2="12.01" y1="8" y2="8"/><line x1="12" x2="12.01" y1="12" y2="16"/></svg>
+            <span>Threat Detection</span>
+          </a></li>
+          <li><a class="nav-item" data-page="page-quarantine" id="nav-quarantine" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Quarantine</span>
+            <span class="nav-badge" id="badge-quar-count" style="display:none;">0</span>
+          </a></li>
+        </ul>
+      </div>
+
+      <!-- Group 2: Access Control -->
+      <div class="nav-group">
+        <div class="nav-group-label">Access Control</div>
+        <ul class="nav-list">
+          <li><a class="nav-item" data-page="page-authorized" id="nav-authorized" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span>Authorized Devices</span>
+          </a></li>
+          <li><a class="nav-item" data-page="page-audit" id="nav-audit" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+            <span>Audit Trail</span>
+          </a></li>
+        </ul>
+      </div>
+
+      <!-- Group 3: Network -->
+      <div class="nav-group">
+        <div class="nav-group-label">Network</div>
+        <ul class="nav-list">
+          <li><a class="nav-item" data-page="page-wifi" id="nav-wifi" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+            <span>Wi-Fi / Network</span>
+          </a></li>
+          <li><a class="nav-item" data-page="page-topology" id="nav-topology" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="19" r="3"/><path d="M12 8v4"/><path d="m7.5 16.5 3-3.5"/><path d="m16.5 16.5-3-3.5"/></svg>
+            <span>Network Topology</span>
+          </a></li>
+        </ul>
+      </div>
+
+      <!-- Group 4: System -->
+      <div class="nav-group">
+        <div class="nav-group-label">System</div>
+        <ul class="nav-list">
+          <li><a class="nav-item" data-page="page-policy" id="nav-policy" role="button" tabindex="0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 4.93 19.07"/><path d="M4.93 4.93A10 10 0 0 1 19.07 19.07"/></svg>
+            <span>Security Policy</span>
+          </a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Sidebar Footer — Admin Profile -->
+    <div class="sidebar-footer">
+      <div class="user-avatar" id="u-initials">AD</div>
+      <div class="user-meta">
+        <div class="name" id="u-name">admin</div>
+        <div class="role" id="u-role">SOC Administrator</div>
+      </div>
+      <button class="btn btn-ghost btn-xs" id="btn-logout" title="Sign Out" style="margin-left:auto; flex-shrink:0;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOP HEADER — GLOBAL STATUS BAR
+       ═══════════════════════════════════════════════════════════════════ -->
+  <header class="top-header">
+    <div class="header-status-strip">
+      <div class="hdr-item">
+        <span class="status-dot green pulse" id="hdr-net-dot"></span>
+        <span class="lbl">Network</span>
+        <span class="val" id="hdr-net-status">ONLINE</span>
+      </div>
+      <div class="hdr-divider"></div>
+      <div class="hdr-item">
+        <span class="lbl">Telemetry</span>
+        <span class="badge badge-green" id="hdr-mode-badge">OFFICIAL NETWORK TELEMETRY</span>
+      </div>
+      <div class="hdr-divider"></div>
+      <div class="hdr-item">
+        <span class="lbl">SSID</span>
+        <span class="val mono" id="hdr-ssid">Scanning…</span>
+      </div>
+      <div class="hdr-divider"></div>
+      <div class="hdr-item">
+        <span class="lbl">Interface</span>
+        <span class="val mono" id="hdr-iface">Wi-Fi</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" id="btn-refresh" title="Re-query network telemetry immediately">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span id="btn-refresh-text">Refresh</span>
+      </button>
+      <button class="btn btn-outline btn-sm" id="btn-toggle-mode" title="Toggle between Official Telemetry and Test Mode">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="btn-toggle-mode-text">Test Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN WORKSPACE
+       ═══════════════════════════════════════════════════════════════════ -->
+  <main class="workspace">
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 1: SECURITY OVERVIEW
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view active" id="page-overview">
+      <div class="page-hdr hero-banner">
+        <div class="page-hdr-text">
+          <div class="page-title">Security Overview</div>
+          <div class="page-sub">Real-time network access control, endpoint visibility, and security posture.</div>
+        </div>
+        <div class="page-hdr-meta">
+          <span class="badge badge-green" id="ov-status-badge">NETWORK ONLINE</span>
+          <span class="badge badge-blue" id="ov-source-badge">OFFICIAL TELEMETRY</span>
+        </div>
+      </div>
+
+      <!-- Security Posture Strip -->
+      <div class="posture-strip">
+        <div class="posture-cell">
+          <div class="posture-label">Active Devices</div>
+          <div class="posture-value cyan skeleton skeleton-metric" id="s-total">—</div>
+          <div class="posture-sub">Monitored clients</div>
+        </div>
+        <div class="posture-cell">
+          <div class="posture-label">Authorized</div>
+          <div class="posture-value green skeleton skeleton-metric" id="s-authorized">—</div>
+          <div class="posture-sub">Approved identities</div>
+        </div>
+        <div class="posture-cell">
+          <div class="posture-label">Unauthorized</div>
+          <div class="posture-value amber skeleton skeleton-metric" id="s-unauthorized">—</div>
+          <div class="posture-sub">Unregistered clients</div>
+        </div>
+        <div class="posture-cell">
+          <div class="posture-label">Suspicious</div>
+          <div class="posture-value orange skeleton skeleton-metric" id="s-suspicious">—</div>
+          <div class="posture-sub">Elevated risk score</div>
+        </div>
+        <div class="posture-cell">
+          <div class="posture-label">Quarantined</div>
+          <div class="posture-value red skeleton skeleton-metric" id="s-quarantined">—</div>
+          <div class="posture-sub">Active isolations</div>
+        </div>
+        <div class="posture-cell">
+          <div class="posture-label">Critical Alerts</div>
+          <div class="posture-value critical skeleton skeleton-metric" id="s-critical">—</div>
+          <div class="posture-sub">High-risk events (24h)</div>
+        </div>
+      </div>
+
+      <!-- Network Environment + Security Posture split -->
+      <div class="ov-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+              Network Environment
+            </div>
+            <button class="btn btn-ghost btn-xs" onclick="navigateToPage('page-wifi')">View Network →</button>
+          </div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-item"><span class="info-label">SSID</span><span class="info-val cyan mono" id="ov-env-ssid">Scanning…</span></div>
+              <div class="info-item"><span class="info-label">Interface</span><span class="info-val mono" id="ov-env-iface">Wi-Fi</span></div>
+              <div class="info-item"><span class="info-label">Host IP</span><span class="info-val cyan mono" id="ov-env-ip">—</span></div>
+              <div class="info-item"><span class="info-label">Gateway</span><span class="info-val mono" id="ov-env-gw">—</span></div>
+              <div class="info-item"><span class="info-label">Subnet</span><span class="info-val mono" id="ov-env-subnet">—</span></div>
+              <div class="info-item"><span class="info-label">Active Clients</span><span class="info-val green mono" id="ov-env-clients">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Recent Security Events
+            </div>
+            <button class="btn btn-ghost btn-xs" onclick="navigateToPage('page-events')">View All →</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr>
+                <th>Time</th>
+                <th>Sev</th>
+                <th>Type</th>
+                <th>MAC</th>
+              </tr></thead>
+              <tbody id="ov-events-tbody">
+                <tr><td class="cell-empty" colspan="4">Loading events…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Live Devices -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            Live Network Devices
+          </div>
+          <button class="btn btn-ghost btn-xs" onclick="navigateToPage('page-devices')">View All →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Status</th>
+              <th>Device</th>
+              <th>MAC Address</th>
+              <th>IP Address</th>
+              <th>Authorization</th>
+              <th>Risk</th>
+              <th>Last Seen</th>
+            </tr></thead>
+            <tbody id="ov-dev-tbody">
+              <tr><td class="cell-empty" colspan="7">Waiting for network telemetry…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 2: LIVE DEVICES
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-devices">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Live Network Clients</div>
+          <div class="page-sub">Currently active endpoints discovered through official network telemetry.</div>
+        </div>
+        <div class="page-hdr-meta">
+          <button class="btn btn-success btn-sm" onclick="openOverlay('ov-register-device')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+            Pre-Authorize Device
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input class="input" id="search" type="text" placeholder="Search MAC, IP, hostname, owner…">
+        </div>
+        <select class="select" id="filter-auth" style="width:auto; min-width:160px;">
+          <option value="ALL">All Authorization</option>
+          <option value="AUTHORIZED">Authorized</option>
+          <option value="UNAUTHORIZED">Unauthorized</option>
+        </select>
+        <select class="select" id="filter-status" style="width:auto; min-width:140px;">
+          <option value="ALL">All Statuses</option>
+          <option value="NORMAL">Normal</option>
+          <option value="SUSPICIOUS">Suspicious</option>
+          <option value="QUARANTINED">Quarantined</option>
+        </select>
+        <select class="select" id="filter-connection" style="width:auto; min-width:200px;">
+          <option value="LIVE">Live Clients (Connected)</option>
+          <option value="RECENTLY SEEN">Recently Seen</option>
+          <option value="ALL">All (Including Offline)</option>
+        </select>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Status</th>
+              <th>Device / Hostname</th>
+              <th>MAC Address</th>
+              <th>IP Address</th>
+              <th>Authorization</th>
+              <th>Risk</th>
+              <th>First Seen</th>
+              <th>Last Seen</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="dev-tbody">
+              <tr><td class="cell-empty" colspan="9">No active Wi-Fi clients detected.<br><span style="font-size:11px; color:var(--text-dim);">Waiting for official network telemetry…</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 3: AUTHORIZED DEVICES REGISTRY
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-authorized">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Authorized Device Registry</div>
+          <div class="page-sub">Devices officially permitted to connect to the organization's network.</div>
+        </div>
+        <div class="page-hdr-meta">
+          <button class="btn btn-success btn-sm" onclick="openOverlay('ov-register-device')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
+            Register Device
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Device</th>
+              <th>MAC Address</th>
+              <th>Owner</th>
+              <th>Current IP</th>
+              <th>Auth Status</th>
+              <th>Connection</th>
+              <th>Authorized By</th>
+              <th>Authorized At</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="reg-tbody">
+              <tr><td class="cell-empty" colspan="9">No authorized devices registered.<br><button class="btn btn-primary btn-xs" style="margin-top:8px;" onclick="openOverlay('ov-register-device')">Register Device</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 4: SECURITY EVENTS
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-events">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Security Event Center</div>
+          <div class="page-sub">Centralized threat intelligence and immutable security event stream.</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-chips">
+          <button class="chip active" data-sev="ALL" id="chip-all" onclick="filterEventsBySev('ALL')">All Events</button>
+          <button class="chip chip-critical" data-sev="CRITICAL" onclick="filterEventsBySev('CRITICAL')">Critical</button>
+          <button class="chip chip-high" data-sev="HIGH" onclick="filterEventsBySev('HIGH')">High</button>
+          <button class="chip chip-medium" data-sev="MEDIUM" onclick="filterEventsBySev('MEDIUM')">Medium</button>
+          <button class="chip chip-low" data-sev="LOW" onclick="filterEventsBySev('LOW')">Low</button>
+          <button class="chip chip-info" data-sev="INFO" onclick="filterEventsBySev('INFO')">Info</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Time</th>
+              <th>Severity</th>
+              <th>Event Type</th>
+              <th>MAC Address</th>
+              <th>IP Address</th>
+              <th>Description</th>
+              <th>Recommended Action</th>
+            </tr></thead>
+            <tbody id="evt-tbody">
+              <tr><td class="cell-empty" colspan="7">Loading security events…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 5: THREAT DETECTION
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-threat">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Threat Detection</div>
+          <div class="page-sub">Active threat analysis, anomaly simulation, and security response center.</div>
+        </div>
+      </div>
+
+      <div class="threat-grid">
+        <!-- Scenario Acceptance Test Panel -->
+        <div class="panel" style="grid-column: 1 / -1; border-left: 4px solid var(--cyan);">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Device A (Administrator) &amp; Device B (Client) Quarantine Scenario Verification
+            </div>
+            <span class="badge badge-cyan">Zero Admin Disruption Guarantee</span>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:var(--sp-4);">
+            <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.5;">
+              Verify the critical requirement: When <strong>Device B (Client)</strong> triggers a high-severity threat, L2-Unmasker identifies B's MAC/IP, applies 15-minute network quarantine, and confirms enforcement, while <strong>Device A (Administrator)</strong> remains 100% connected, operational, and unrestricted.
+            </div>
+            <div style="display:flex; gap:var(--sp-3); align-items:center; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btn-run-scenario">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Execute Device B Quarantine Scenario
+              </button>
+            </div>
+            <div id="scenario-result-card" style="display:none; padding:var(--sp-4); border-radius:var(--r-md); background:var(--bg-card); border:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--sp-3); border-bottom:1px solid var(--border); padding-bottom:var(--sp-2);">
+                <div style="font-weight:700; font-size:13px; color:var(--text-primary);" id="scenario-hdr-title">Acceptance Test Execution</div>
+                <span class="badge" id="scenario-hdr-badge">CONFIRMED</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4);" id="scenario-grid-cards">
+                <div style="padding:var(--sp-3); border-radius:var(--r-sm); background:var(--green-dim); border:1px solid var(--green-border);">
+                  <div style="font-weight:700; color:var(--green); font-size:12.5px; margin-bottom:4px;">Device A = Administrator (This Host)</div>
+                  <div style="font-size:12px; color:var(--text-primary); font-weight:600;">🟢 CONNECTED</div>
+                  <div style="font-size:11.5px; color:var(--text-secondary);">🟢 ADMIN ACCESS NORMAL</div>
+                  <div style="font-size:11.5px; color:var(--text-secondary);">🟢 NETWORK ACCESS: UNRESTRICTED</div>
+                  <div class="cell-mono" style="font-size:10.5px; margin-top:4px; color:var(--text-muted);" id="scen-a-details">—</div>
+                </div>
+                <div style="padding:var(--sp-3); border-radius:var(--r-sm); background:var(--red-dim); border:1px solid var(--red-border);">
+                  <div style="font-weight:700; color:var(--red); font-size:12.5px; margin-bottom:4px;">Device B = Client (Threat Target)</div>
+                  <div style="font-size:12px; color:var(--red); font-weight:700;">🔴 QUARANTINED</div>
+                  <div style="font-size:11.5px; color:var(--red); font-weight:600;">🔒 NETWORK ACCESS: BLOCKED</div>
+                  <div style="font-size:11.5px; color:var(--green); font-weight:700;" id="scen-b-enforce">✓ ENFORCEMENT: CONFIRMED</div>
+                  <div style="font-size:11.5px; color:var(--amber); font-weight:700;">⏱ 15:00 DURATION</div>
+                  <div class="cell-mono" style="font-size:10.5px; margin-top:4px; color:var(--text-muted);" id="scen-b-details">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulate Anomaly Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Simulate Security Anomaly
+            </div>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:var(--sp-4);">
+            <div class="form-group">
+              <label>Target Device ID</label>
+              <input type="number" class="input" id="sim-device-id" placeholder="Enter device ID from Live Devices table" min="1">
+            </div>
+            <div class="form-group">
+              <label>Anomaly Type</label>
+              <select class="select" id="sim-event-type">
+                <option value="PORT_SCAN_INDICATOR">Port Scan Indicator</option>
+                <option value="EXCESSIVE_CONNECTION_ATTEMPTS">Excessive Connection Attempts</option>
+                <option value="AUTHENTICATION_FAILURE_BURST">Authentication Failure Burst</option>
+                <option value="RESTRICTED_SUBNET_ACCESS">Restricted Subnet Access</option>
+              </select>
+            </div>
+            <div style="padding-top: var(--sp-2);">
+              <button class="btn btn-warning" id="btn-simulate-anomaly">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" x2="12.01" y1="8" y2="8"/><line x1="12" x2="12.01" y1="12" y2="16"/></svg>
+                Trigger Simulation
+              </button>
+            </div>
+            <div id="sim-result" style="display:none; font-size:12px; padding: var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border);"></div>
+          </div>
+        </div>
+
+        <!-- High/Critical Events Feed -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              High &amp; Critical Alerts
+            </div>
+            <button class="btn btn-ghost btn-xs" onclick="loadThreatFeed()">Refresh</button>
+          </div>
+          <div class="table-wrap" style="max-height: 360px;">
+            <table class="data-table">
+              <thead><tr>
+                <th>Time</th>
+                <th>Sev</th>
+                <th>Event</th>
+                <th>MAC</th>
+              </tr></thead>
+              <tbody id="threat-feed-tbody">
+                <tr><td class="cell-empty" colspan="4">No high-severity events.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 6: QUARANTINE CENTER
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-quarantine">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Quarantine Center</div>
+          <div class="page-sub">Active isolated devices restricted by automated or manual network enforcement.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Device</th>
+              <th>MAC Address</th>
+              <th>IP Address</th>
+              <th>Reason</th>
+              <th>Quarantine Start</th>
+              <th>Expires At</th>
+              <th>Remaining</th>
+              <th>Enforcement</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="quar-tbody">
+              <tr><td class="cell-empty" colspan="9">No active quarantine sessions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 7: AUDIT TRAIL
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-audit">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Administrator Audit Trail</div>
+          <div class="page-sub">Permanent, tamper-resistant log of all administrator and system security actions.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>Timestamp</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Details</th>
+              <th>Result</th>
+            </tr></thead>
+            <tbody id="aud-tbody">
+              <tr><td class="cell-empty" colspan="6">Loading audit logs…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 8: WI-FI / NETWORK SETTINGS
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-wifi">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Wi-Fi &amp; Network Infrastructure</div>
+          <div class="page-sub">Authoritative network interface telemetry, wireless security, and discovery controls.</div>
+        </div>
+        <div class="page-hdr-meta">
+          <button class="btn btn-secondary btn-sm" onclick="loadWifiStatus()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh Telemetry
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Section A: Current Monitored Network -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+              Current Monitored Network
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-item"><span class="info-label">Connection Status</span><span class="badge badge-green" id="wifi-secA-status">ONLINE</span></div>
+              <div class="info-item"><span class="info-label">SSID</span><span class="info-val cyan" id="wifi-secA-ssid">Scanning…</span></div>
+              <div class="info-item"><span class="info-label">Interface</span><span class="info-val mono" id="wifi-secA-iface">Wi-Fi</span></div>
+              <div class="info-item"><span class="info-label">BSSID / AP</span><span class="info-val mono" id="wifi-secA-bssid">Scanning…</span></div>
+              <div class="info-item"><span class="info-label">Local IP</span><span class="info-val cyan mono" id="wifi-secA-ip">—</span></div>
+              <div class="info-item"><span class="info-label">Gateway</span><span class="info-val mono" id="wifi-secA-gw">—</span></div>
+              <div class="info-item"><span class="info-label">Subnet</span><span class="info-val mono" id="wifi-secA-subnet">—</span></div>
+              <div class="info-item"><span class="info-label">DNS</span><span class="info-val mono" id="wifi-secA-dns">—</span></div>
+              <div class="info-item"><span class="info-label">Signal</span><span class="info-val green" id="wifi-secA-signal">—</span></div>
+              <div class="info-item"><span class="info-label">Telemetry Source</span><span class="badge badge-blue" id="wifi-secA-source">OS Network Telemetry</span></div>
+              <div class="info-item"><span class="info-label">Last Update</span><span class="info-val mono" id="wifi-secA-updated">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section B: Network Interface -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+              Network Interface
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-item"><span class="info-label">Interface Name</span><span class="info-val mono" id="wifi-secB-name">Wi-Fi</span></div>
+              <div class="info-item"><span class="info-label">Interface Type</span><span class="info-val">IEEE 802.11 Wireless Adapter</span></div>
+              <div class="info-item"><span class="info-label">Host MAC Address</span><span class="info-val cyan mono" id="wifi-secB-mac">—</span></div>
+              <div class="info-item"><span class="info-label">IPv4 Address</span><span class="info-val mono" id="wifi-secB-ip">—</span></div>
+              <div class="info-item"><span class="info-label">Subnet Mask</span><span class="info-val mono" id="wifi-secB-mask">—</span></div>
+              <div class="info-item"><span class="info-label">Gateway IP</span><span class="info-val mono" id="wifi-secB-gw">—</span></div>
+              <div class="info-item"><span class="info-label">Connection State</span><span class="badge badge-green" id="wifi-secB-state">Connected</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section C: Wi-Fi Security -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Wi-Fi Security
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-item"><span class="info-label">Authentication</span><span class="info-val">WPA2 / WPA3-Personal</span></div>
+              <div class="info-item"><span class="info-label">Encryption</span><span class="info-val">CCMP / AES (Hardware)</span></div>
+              <div class="info-item"><span class="info-label">Radio Protocol</span><span class="info-val" id="wifi-secC-proto">802.11n / 802.11ax</span></div>
+              <div class="info-item"><span class="info-label">Radio Band</span><span class="info-val" id="wifi-secC-band">2.4 GHz / 5 GHz</span></div>
+              <div class="info-item"><span class="info-label">Access Point BSSID</span><span class="info-val mono" id="wifi-secC-bssid">—</span></div>
+              <div class="info-item"><span class="info-label">Credentials Visibility</span><span class="info-val muted">[Protected — Never Exposed]</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section D: Monitoring Configuration -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Monitoring Configuration
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-item"><span class="info-label">Monitoring Status</span><span class="badge badge-green">ACTIVE</span></div>
+              <div class="info-item"><span class="info-label">Data Source</span><span class="badge badge-blue" id="wifi-secD-source">OFFICIAL NETWORK TELEMETRY</span></div>
+              <div class="info-item"><span class="info-label">Client Discovery</span><span class="info-val green">ENABLED</span></div>
+              <div class="info-item"><span class="info-label">MAC Verification</span><span class="info-val green">ENABLED</span></div>
+              <div class="info-item"><span class="info-label">IP/MAC Correlation</span><span class="info-val green">ENABLED</span></div>
+              <div class="info-item"><span class="info-label">Real-Time Alerts</span><span class="info-val green">ENABLED</span></div>
+              <div class="info-item"><span class="info-label">Automated Quarantine</span><span class="info-val green">ENABLED (15m Timer)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section E: Network Discovery -->
+        <div class="panel" style="grid-column: span 2;">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+              Network Discovery &amp; Live Telemetry
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="handleManualRefresh()">Refresh Network Telemetry</button>
+          </div>
+          <div class="panel-body">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:var(--sp-6);">
+              <div><div class="info-label" style="margin-bottom:4px;">Current Interface</div><div class="mono text-cyan" id="wifi-secE-iface">Wi-Fi</div></div>
+              <div><div class="info-label" style="margin-bottom:4px;">Current Subnet</div><div class="mono text-cyan" id="wifi-secE-subnet">—</div></div>
+              <div><div class="info-label" style="margin-bottom:4px;">Discovery Status</div><div><span class="badge badge-green">POLLING ACTIVE</span></div></div>
+              <div><div class="info-label" style="margin-bottom:4px;">Active Clients</div><div class="mono text-green" id="wifi-secE-clients">0</div></div>
+              <div><div class="info-label" style="margin-bottom:4px;">Last Telemetry Update</div><div class="mono" id="wifi-secE-lastupdate">Just now</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 9: NETWORK TOPOLOGY
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-topology">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Network Topology</div>
+          <div class="page-sub">Monitored environment hierarchy and connected endpoint classification from live telemetry.</div>
+        </div>
+        <div class="page-hdr-meta">
+          <div class="flex items-center gap-2" style="font-size:11px; color:var(--text-muted);">
+            <span class="status-ind green"><span class="dot"></span>Authorized</span>
+            <span class="status-ind amber"><span class="dot"></span>Unauthorized</span>
+            <span class="status-ind red"><span class="dot"></span>Quarantined</span>
+            <span class="status-ind gray"><span class="dot"></span>Offline</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body" style="padding: var(--sp-6);">
+          <div class="topology-wrap" id="topology-wrap">
+            <!-- Internet -->
+            <div class="topo-level">
+              <div class="topo-node cyan" style="cursor:default;">
+                <div class="topo-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </div>
+                <div class="topo-name">Internet / WAN</div>
+                <div class="topo-sub">External Network</div>
+              </div>
+            </div>
+            <div class="topo-connector"></div>
+            <!-- Gateway -->
+            <div class="topo-level">
+              <div class="topo-node cyan" style="cursor:default;">
+                <div class="topo-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 18h.01"/><path d="M10 18h.01"/><path d="M15 10v4"/><path d="M18 10a4 4 0 0 0-8 0v4"/></svg>
+                </div>
+                <div class="topo-name">Default Gateway / Router</div>
+                <div class="topo-sub mono" id="topo-gw-ip">—</div>
+              </div>
+            </div>
+            <div class="topo-connector"></div>
+            <!-- Access Point -->
+            <div class="topo-level">
+              <div class="topo-node cyan" style="cursor:default;">
+                <div class="topo-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+                </div>
+                <div class="topo-name" id="topo-ssid-name">Wi-Fi Access Point</div>
+                <div class="topo-sub mono" id="topo-ap-bssid">—</div>
+              </div>
+            </div>
+            <div class="topo-connector"></div>
+            <!-- Client devices label -->
+            <div style="font-size:10px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em;">
+              Connected Clients &amp; Endpoints (<span id="topo-clients-count">0</span>)
+            </div>
+            <!-- Clients grid -->
+            <div class="topo-clients-row" id="topo-clients-grid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PAGE 10: SECURITY POLICY
+         ═══════════════════════════════════════════════════════════════ -->
+    <section class="page-view" id="page-policy">
+      <div class="page-hdr">
+        <div class="page-hdr-text">
+          <div class="page-title">Security Policy &amp; Enforcement</div>
+          <div class="page-sub">Configure automated quarantine thresholds, timers, and enforcement parameters.</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); align-items:start;">
+        <!-- Policy summary -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Active Policy Configuration
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-item"><span class="info-label">Risk Threshold</span><span class="info-val mono amber" id="pol-risk-display">70 / 100</span></div>
+              <div class="info-item"><span class="info-label">Quarantine Duration</span><span class="info-val mono" id="pol-dur-display">15 minutes</span></div>
+              <div class="info-item"><span class="info-label">Auto-Quarantine Unauthorized</span><span class="badge badge-green" id="pol-autoquar-display">ENABLED</span></div>
+              <div class="info-item"><span class="info-label">Auto-Restoration</span><span class="badge badge-green" id="pol-autorestore-display">ENABLED</span></div>
+              <div class="info-item"><span class="info-label">Data Source Mode</span><span class="badge badge-blue" id="pol-mode-display">PRODUCTION</span></div>
+            </div>
+          </div>
+        </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); align-items:start;">
+        <!-- Policy summary -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Active Policy Configuration
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="info-list">
+              <div class="info-item"><span class="info-label">Risk Threshold</span><span class="info-val mono amber" id="pol-risk-display">70 / 100</span></div>
+              <div class="info-item"><span class="info-label">Quarantine Duration</span><span class="info-val mono" id="pol-dur-display">15 minutes</span></div>
+              <div class="info-item"><span class="info-label">Auto-Quarantine Unauthorized</span><span class="badge badge-green" id="pol-autoquar-display">ENABLED</span></div>
+              <div class="info-item"><span class="info-label">Auto-Restoration</span><span class="badge badge-green" id="pol-autorestore-display">ENABLED</span></div>
+              <div class="info-item"><span class="info-label">Data Source Mode</span><span class="badge badge-blue" id="pol-mode-display">PRODUCTION</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Policy form -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 4.93 19.07"/><path d="M4.93 4.93A10 10 0 0 1 19.07 19.07"/></svg>
+              Edit Policy Parameters
+            </div>
+          </div>
+          <div class="panel-body">
+            <form id="policy-form" style="display:flex; flex-direction:column; gap:var(--sp-4);">
+              <div class="form-group">
+                <label>Risk Score Threshold (1–100)</label>
+                <input type="number" id="p-min-risk" class="input" min="1" max="100" value="70">
+                <div class="form-hint">Devices at or above this score enter quarantine automatically.</div>
+              </div>
+              <div class="form-group">
+                <label>Quarantine Duration (Minutes)</label>
+                <input type="number" id="p-duration" class="input" min="1" max="1440" value="15">
+                <div class="form-hint">Access is automatically restored after this timer expires.</div>
+              </div>
+              <div class="form-group">
+                <label>Auto-Quarantine Unauthorized Devices</label>
+                <select id="p-auto-quar" class="select">
+                  <option value="1">ENABLED — Automatically quarantine unauthorized devices</option>
+                  <option value="0">DISABLED — Require manual administrator action</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Auto-Restoration After Quarantine</label>
+                <select id="p-auto-restore" class="select">
+                  <option value="1">ENABLED — Automatically restore after timer expires</option>
+                  <option value="0">DISABLED — Require manual un-quarantine</option>
+                </select>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary" id="btn-save-policy">Save Security Policy</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Network AP / Router Controller Management Panel -->
+      <div class="panel" style="margin-top: var(--sp-5);">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+            Real Network AP / Router / Controller Integration
+          </div>
+          <span class="badge badge-amber" id="ctrl-status-badge">NOT CONFIGURED</span>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:var(--sp-4);">
+            Quarantine restrictions operate directly through your network infrastructure AP or Router management interfaces (OpenWrt, MikroTik, UniFi, TP-Link Omada, or SSH).
+          </p>
+
+          <form id="controller-form" style="display:grid; grid-template-columns: 1fr 1fr; gap:var(--sp-4);">
+            <div class="form-group">
+              <label>Controller Type</label>
+              <select id="ctrl-type" class="select">
+                <option value="NONE">Not Configured (Requires Admin Setup)</option>
+                <option value="OPENWRT">OpenWrt Wireless AP (SSH / hostapd_cli)</option>
+                <option value="MIKROTIK_ROUTEROS">MikroTik RouterOS (SSH / API ACL)</option>
+                <option value="UNIFI_CONTROLLER">Ubiquiti UniFi REST API (stamgr block-sta)</option>
+                <option value="TPLINK_OMADA">TP-Link Omada Controller REST API</option>
+                <option value="CUSTOM_SSH">Custom Router SSH Command Execution</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Controller Host / IP Address</label>
+              <input type="text" id="ctrl-host" class="input mono" placeholder="192.168.1.1 or router.local">
+            </div>
+
+            <div class="form-group">
+              <label>Management Port</label>
+              <input type="number" id="ctrl-port" class="input mono" value="22" placeholder="22">
+            </div>
+
+            <div class="form-group">
+              <label>Protocol</label>
+              <select id="ctrl-protocol" class="select">
+                <option value="SSH">SSH (Secure Shell)</option>
+                <option value="HTTPS">HTTPS (REST API / Web API)</option>
+                <option value="HTTP">HTTP (Local Web API)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Management Username</label>
+              <input type="text" id="ctrl-user" class="input" placeholder="admin or root">
+            </div>
+
+            <div class="form-group">
+              <label>Management Password / API Key</label>
+              <input type="password" id="ctrl-pass" class="input" placeholder="••••••••">
+            </div>
+
+            <div class="form-group" style="grid-column: span 2;">
+              <label>Custom Quarantine Command (for Custom SSH)</label>
+              <input type="text" id="ctrl-cmd-quar" class="input mono" placeholder="hostapd_cli block_mac {mac} or iptables -I FORWARD -m mac --mac-source {mac} -j DROP">
+              <div class="form-hint">Placeholders <code>{mac}</code> and <code>{ip}</code> will be substituted automatically.</div>
+            </div>
+
+            <div style="grid-column: span 2; display:flex; gap:var(--sp-3); align-items:center; margin-top:var(--sp-2);">
+              <button type="button" class="btn btn-secondary" id="btn-test-controller">Test Connection</button>
+              <button type="submit" class="btn btn-primary" id="btn-save-controller">Save Router Credentials</button>
+              <span class="info-val mono text-cyan" id="ctrl-test-feedback" style="margin-left:auto; font-size:12px;"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /workspace -->
+
+</div><!-- /soc-shell -->
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     TOAST NOTIFICATIONS
+     ═══════════════════════════════════════════════════════════════════ -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     DEVICE DETAIL DRAWER (right-side)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="drawer-overlay" id="device-drawer-overlay" style="display:none;">
+  <div class="drawer-backdrop" onclick="closeDeviceDrawer()"></div>
+  <div class="drawer" id="device-drawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title" id="d-title">Device Profile</div>
+        <div class="drawer-subtitle mono" id="d-mac">—</div>
+      </div>
+      <button class="btn btn-ghost btn-xs" onclick="closeDeviceDrawer()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="drawer-section-title">Identity</div>
+        <div class="info-list">
+          <div class="info-item"><span class="info-label">MAC Address</span><span class="info-val cyan mono" id="d-mac-full">—</span></div>
+          <div class="info-item"><span class="info-label">Current IP</span><span class="info-val mono" id="d-ip">—</span></div>
+          <div class="info-item"><span class="info-label">Hostname</span><span class="info-val" id="d-host">—</span></div>
+          <div class="info-item"><span class="info-label">Vendor</span><span class="info-val" id="d-vendor">—</span></div>
+          <div class="info-item"><span class="info-label">Device Type</span><span class="info-val" id="d-devtype">—</span></div>
+          <div class="info-item"><span class="info-label">Owner</span><span class="info-val" id="d-owner">—</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="drawer-section-title">Security Status</div>
+        <div class="info-list">
+          <div class="info-item"><span class="info-label">Authorization</span><span class="info-val" id="d-auth">—</span></div>
+          <div class="info-item"><span class="info-label">Device Status</span><span class="info-val" id="d-devstatus">—</span></div>
+          <div class="info-item"><span class="info-label">Connection</span><span class="info-val" id="d-conn">—</span></div>
+          <div class="info-item"><span class="info-label">Risk Score</span><span class="info-val mono" id="d-risk">—</span></div>
+          <div class="info-item"><span class="info-label">Data Source</span><span class="info-val" id="d-datasrc">—</span></div>
+          <div class="info-item"><span class="info-label">SSID</span><span class="info-val cyan" id="d-ssid">—</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="drawer-section-title">Timeline</div>
+        <div class="info-list">
+          <div class="info-item"><span class="info-label">First Seen</span><span class="info-val mono" id="d-firstseen">—</span></div>
+          <div class="info-item"><span class="info-label">Last Seen</span><span class="info-val mono" id="d-lastseen">—</span></div>
+          <div class="info-item"><span class="info-label">Last Event</span><span class="info-val" id="d-lastevent">—</span></div>
+        </div>
+      </div>
+      <div id="d-quarantine-section" style="display:none;">
+        <div class="drawer-section-title" style="color:var(--red);">Active Quarantine &amp; Client Isolation</div>
+        <div class="info-list">
+          <div class="info-item"><span class="info-label">Enforcement</span><span class="info-val" id="d-qenforcement">—</span></div>
+          <div class="info-item"><span class="info-label">Network Access</span><span class="info-val red" id="d-qaccess">🔒 BLOCKED</span></div>
+          <div class="info-item"><span class="info-label">Reason</span><span class="info-val red" id="d-qreason">—</span></div>
+          <div class="info-item"><span class="info-label">Remaining</span><span class="countdown" id="d-qremaining">—</span></div>
+          <div class="info-item"><span class="info-label">Expires At</span><span class="info-val mono" id="d-qexpires">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-success btn-sm" id="d-btn-authorize" style="display:none;">Authorize</button>
+      <button class="btn btn-danger btn-sm" id="d-btn-quarantine" style="display:none;">Quarantine</button>
+      <button class="btn btn-warning btn-sm" id="d-btn-restore" style="display:none;">Restore</button>
+      <button class="btn btn-outline btn-sm" id="d-btn-revoke" style="display:none;">Revoke Auth</button>
+      <button class="btn btn-secondary btn-sm ml-auto" onclick="closeDeviceDrawer()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     EVENT DETAIL DRAWER (right-side)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="drawer-overlay" id="event-drawer-overlay" style="display:none;">
+  <div class="drawer-backdrop" onclick="closeEventDrawer()"></div>
+  <div class="drawer" id="event-drawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title" id="ev-title">Security Event</div>
+        <div class="drawer-subtitle mono" id="ev-id">—</div>
+      </div>
+      <button class="btn btn-ghost btn-xs" onclick="closeEventDrawer()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="drawer-section-title">Event Details</div>
+        <div class="info-list">
+          <div class="info-item"><span class="info-label">Event Type</span><span class="info-val mono" id="ev-type">—</span></div>
+          <div class="info-item"><span class="info-label">Severity</span><span class="info-val" id="ev-sev">—</span></div>
+          <div class="info-item"><span class="info-label">Timestamp</span><span class="info-val mono" id="ev-time">—</span></div>
+          <div class="info-item"><span class="info-label">Confidence</span><span class="info-val mono" id="ev-conf">—</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="drawer-section-title">Device Context</div>
+        <div class="info-list">
+          <div class="info-item"><span class="info-label">MAC Address</span><span class="info-val cyan mono" id="ev-mac">—</span></div>
+          <div class="info-item"><span class="info-label">IP Address</span><span class="info-val mono" id="ev-ip">—</span></div>
+          <div class="info-item"><span class="info-label">Device ID</span><span class="info-val mono" id="ev-devid">—</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="drawer-section-title">Description</div>
+        <div id="ev-desc" style="font-size:12.5px; color:var(--text-secondary); line-height:1.6; padding: var(--sp-2) 0;">—</div>
+      </div>
+      <div>
+        <div class="drawer-section-title">Recommended Action</div>
+        <div id="ev-action" style="font-size:12.5px; color:var(--text-secondary); line-height:1.6; padding: var(--sp-2) 0;">—</div>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-secondary btn-sm" id="ev-btn-inspect" onclick="closeEventDrawer()">Inspect Device</button>
+      <button class="btn btn-secondary btn-sm ml-auto" onclick="closeEventDrawer()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     MODAL: Login
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="overlay" id="ov-login" style="display:none;">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">SOC Administrator Authentication</div>
+    </div>
+    <form id="login-form">
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Username / Email</label>
+          <input class="input" id="login-user" type="text" value="admin@cselab.local" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input class="input" id="login-pass" type="password" value="AdminPass123!" required autocomplete="current-password">
+        </div>
+        <div id="login-err" class="badge badge-red" style="display:none; padding:8px; width:100%;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btn-login" type="submit">Authenticate</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     MODAL: Pre-Authorize Device
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="overlay" id="ov-register-device" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Pre-Authorize New Device</div>
+      <button class="btn btn-ghost btn-xs" onclick="closeOverlay('ov-register-device')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>MAC Address (IEEE 802)</label>
+        <input class="input mono" id="reg-mac" type="text" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17">
+        <div class="form-hint">Must be a valid 12-hex-digit MAC address.</div>
+      </div>
+      <div class="form-group">
+        <label>Device Name / Asset Tag</label>
+        <input class="input" id="reg-name" type="text" placeholder="e.g. Lab Laptop #14">
+      </div>
+      <div class="form-group">
+        <label>Assigned Owner / Department</label>
+        <input class="input" id="reg-owner" type="text" placeholder="e.g. Sanjay Kumar (Research)">
+      </div>
+      <div class="form-group">
+        <label>Hardware Vendor</label>
+        <input class="input" id="reg-vendor" type="text" placeholder="e.g. MediaTek / Intel / Apple">
+      </div>
+      <div id="reg-err" class="badge badge-red" style="display:none; padding:8px; width:100%;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeOverlay('ov-register-device')">Cancel</button>
+      <button class="btn btn-success" id="btn-save-register-device">Register &amp; Authorize</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     MODAL: Authorize Device
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="overlay" id="ov-authorize" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Authorize Network Client</div>
+      <button class="btn btn-ghost btn-xs" onclick="closeOverlay('ov-authorize')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px; color:var(--text-secondary);">
+        Grant authorized network access to client MAC <strong class="mono text-cyan" id="auth-modal-mac">—</strong>?
+      </p>
+      <div class="form-group">
+        <label>Device Name</label>
+        <input class="input" id="auth-modal-name" type="text">
+      </div>
+      <div class="form-group">
+        <label>Owner / Assigned User</label>
+        <input class="input" id="auth-modal-owner" type="text">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeOverlay('ov-authorize')">Cancel</button>
+      <button class="btn btn-success" id="btn-auth-confirm">Confirm Authorization</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     MODAL: Revoke Authorization
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="overlay" id="ov-revoke" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Revoke Authorization</div>
+      <button class="btn btn-ghost btn-xs" onclick="closeOverlay('ov-revoke')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px; color:var(--text-secondary);">
+        Revoke network authorization for MAC <strong class="mono text-amber" id="revoke-modal-mac">—</strong>?
+        The device will be flagged as unauthorized.
+      </p>
+      <div class="form-group">
+        <label>Revocation Reason</label>
+        <input class="input" id="revoke-modal-reason" type="text" value="Administrative revocation">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeOverlay('ov-revoke')">Cancel</button>
+      <button class="btn btn-danger" id="btn-revoke-confirm">Revoke Access</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     MODAL: Quarantine Device
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="overlay" id="ov-quarantine" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Quarantine Device</div>
+      <button class="btn btn-ghost btn-xs" onclick="closeOverlay('ov-quarantine')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px; color:var(--text-secondary);">
+        Isolate client MAC <strong class="mono text-red" id="quar-modal-mac">—</strong> from the local network?
+      </p>
+      <div class="form-group">
+        <label>Quarantine Duration (Minutes)</label>
+        <input class="input" id="quar-modal-duration" type="number" value="15" min="1" max="1440">
+      </div>
+      <div class="form-group">
+        <label>Isolation Reason</label>
+        <input class="input" id="quar-modal-reason" type="text" value="Unauthorized device policy violation">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeOverlay('ov-quarantine')">Cancel</button>
+      <button class="btn btn-danger" id="btn-quar-confirm">Enforce Quarantine</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js?v=2.5"></script>
+</body>
+</html>
